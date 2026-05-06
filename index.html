@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080003">
+<meta name="description" content="Hell's Arcade — Spin, Calculate your Death, and Run from the Reaper">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hell's Arcade">
+<title>HELL'S ARCADE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=UnifrakturMaguntia&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --f1:#ff1a00;--f2:#ff5500;--f3:#ffaa00;
+  --deep:#080003;--abyss:#040002;
+  --bone:#ecdcbb;--ash:#8a7a6a;--soul:#c84b11;
+  --panel:#0e0407;--panel2:#150a00;
+  --border:#ff440028;--border2:#ff440055;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;min-height:100vh;background:var(--abyss);color:var(--bone);
+  font-family:'Crimson Pro',serif;overflow-x:hidden;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='4' fill='%23ff4400' opacity='.85'/%3E%3C/svg%3E") 9 9,auto
+}
+
+/* ── HELL BG ── */
+#hell-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 108%,#ff150022 0%,transparent 55%),
+             radial-gradient(ellipse at 15% 85%,#ff33001a 0%,transparent 40%),
+             radial-gradient(ellipse at 85% 85%,#ff22001a 0%,transparent 40%),
+             linear-gradient(to top,#160400 0%,#0b0002 45%,#040001 100%)}
+.ember-field{position:absolute;inset:0;pointer-events:none}
+.ember{position:absolute;border-radius:50%;animation:floatE linear infinite;opacity:0}
+@keyframes floatE{
+  0%{transform:translateY(100vh) translateX(0) scale(1);opacity:0}
+  10%{opacity:1}80%{opacity:.5}
+  100%{transform:translateY(-15vh) translateX(var(--drift)) scale(.1);opacity:0}
+}
+.lava-line{position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--f1),var(--f2),var(--f3),var(--f2),var(--f1),transparent);
+  animation:lavaG 2.5s ease-in-out infinite alternate;
+  box-shadow:0 0 18px var(--f1),0 0 50px #ff220044}
+@keyframes lavaG{0%{opacity:.6}100%{opacity:1}}
+
+/* ══════════════════════════════════
+   INSTALL MODAL — CROSS-PLATFORM
+══════════════════════════════════ */
+#pwa-overlay{
+  position:fixed;inset:0;z-index:3000;
+  background:#000000cc;backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .4s ease;
+  padding:16px
+}
+#pwa-overlay.show{opacity:1;pointer-events:all}
+#pwa-card{
+  background:linear-gradient(145deg,#110006,#1f0b00,#0d0004);
+  border:1px solid #ff440055;border-radius:12px;
+  width:100%;max-width:420px;
+  box-shadow:0 0 60px #ff22003a,0 0 120px #ff11001a,inset 0 0 30px #ff110008;
+  transform:translateY(30px) scale(.95);
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;position:relative
+}
+#pwa-overlay.show #pwa-card{transform:translateY(0) scale(1)}
+#pwa-card::before{
+  content:'';position:absolute;inset:-1px;border-radius:12px;
+  background:linear-gradient(135deg,#ff44005a 0%,transparent 30%,transparent 70%,#ff22003a 100%);
+  pointer-events:none;z-index:0
+}
+.pwa-top{
+  padding:28px 28px 20px;text-align:center;position:relative;z-index:1
+}
+.pwa-app-icon{
+  width:76px;height:76px;border-radius:20px;margin:0 auto 14px;
+  background:linear-gradient(145deg,#2a0800,#1a0400);
+  border:2px solid #ff440066;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.6rem;
+  box-shadow:0 0 28px #ff440044,inset 0 0 16px #ff110018;
+  animation:iconPulse 3s ease-in-out infinite
+}
+@keyframes iconPulse{0%,100%{box-shadow:0 0 28px #ff440044}50%{box-shadow:0 0 48px #ff660077}}
+.pwa-title{
+  font-family:'UnifrakturMaguntia',serif;
+  font-size:clamp(1.6rem,5vw,2.2rem);
+  background:linear-gradient(180deg,#fff6d6,var(--f3),var(--f1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 12px #ff440055);
+  margin-bottom:6px
+}
+.pwa-sub{
+  font-family:'Cinzel Decorative',serif;
+  font-size:.6rem;letter-spacing:.22em;color:var(--ash);text-transform:uppercase
+}
+.pwa-divider{height:1px;background:linear-gradient(90deg,transparent,#ff440033,transparent);margin:0}
+/* Platform steps */
+.pwa-steps{padding:18px 24px 22px;position:relative;z-index:1}
+.pwa-step-title{
+  font-family:'Cinzel Decorative',serif;font-size:.62rem;letter-spacing:.22em;
+  color:var(--soul);text-transform:uppercase;text-align:center;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px
+}
+.pwa-step-title::before,.pwa-step-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ff440033)}
+.pwa-step-title::after{background:linear-gradient(90deg,#ff440033,transparent)}
+.pwa-steps-list{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.pwa-step{
+  display:flex;align-items:flex-start;gap:12px;
+  background:#ffffff04;border:1px solid #ff440018;
+  border-radius:8px;padding:11px 13px
+}
+.pwa-step-num{
+  width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--f1),var(--soul));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel Decorative',serif;font-size:.55rem;
+  color:#fff;box-shadow:0 0 8px #ff440044;margin-top:1px
+}
+.pwa-step-text{
+  font-family:'Crimson Pro',serif;font-size:.91rem;color:var(--bone);
+  line-height:1.45;flex:1
+}
+.pwa-step-text strong{color:var(--f3);font-weight:600}
+/* platform badges */
+.pwa-badges{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.pwa-badge{
+  font-family:'Cinzel Decorative',serif;font-size:.52rem;letter-spacing:.1em;
+  color:var(--bone);background:#ffffff08;border:1px solid #ff440022;
+  padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px
+}
+/* action buttons */
+.pwa-actions{display:flex;gap:10px}
+.pwa-btn-install{
+  flex:1;background:linear-gradient(135deg,var(--f1),var(--soul));
+  border:none;color:#fff;padding:13px 10px;border-radius:8px;
+  font-family:'Cinzel Decorative',serif;font-size:.66rem;letter-spacing:.12em;
+  cursor:pointer;transition:all .25s;
+  box-shadow:0 0 20px #ff22003a;text-transform:uppercase
+}
+.pwa-btn-install:hover{box-shadow:0 0 36px #ff44006a;transform:translateY(-1px)}
+.pwa-btn-later{
+  flex:0 0 auto;background:none;border:1px solid #ff440033;color:var(--ash);
+  padding:13px 18px;border-radius:8px;
+  font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.1em;
+  cursor:pointer;transition:all .22s
+}
+.pwa-btn-later:hover{border-color:#ff440066;color:var(--bone)}
+/* installed state */
+.pwa-installed{
+  text-align:center;padding:20px;
+  font-family:'Cinzel Decorative',serif;font-size:.75rem;
+  letter-spacing:.15em;color:var(--f3);display:none
+}
+/* mini re-install button in home footer */
+#pwa-fab{
+  position:fixed;bottom:22px;right:18px;z-index:500;
+  background:linear-gradient(135deg,var(--f1),var(--soul));
+  border:none;border-radius:50px;color:#fff;
+  padding:9px 16px;
+  font-family:'Cinzel Decorative',serif;font-size:.55rem;letter-spacing:.1em;
+  cursor:pointer;box-shadow:0 0 18px #ff44004a;transition:all .3s;
+  display:none;align-items:center;gap:6px;white-space:nowrap
+}
+#pwa-fab.show{display:flex}
+#pwa-fab:hover{box-shadow:0 0 32px #ff660077;transform:scale(1.06)}
+
+/* ── SCREEN SYSTEM ── */
+.screen{
+  display:none;position:relative;z-index:1;
+  min-height:100vh;width:100%;
+  flex-direction:column;align-items:center;
+  justify-content:flex-start;
+  padding:0 16px 60px
+}
+.screen.active{display:flex}
+
+/* ── SHARED HEADER ── */
+.site-header{
+  width:100%;text-align:center;
+  padding:28px 16px 6px;
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:80px
+}
+.brand{
+  font-family:'UnifrakturMaguntia',serif;
+  font-size:clamp(2rem,7vw,4.5rem);
+  line-height:1.05;
+  background:linear-gradient(180deg,#fff6d6 0%,var(--f3) 30%,var(--f2) 65%,var(--f1) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 18px #ff440066);animation:brandP 4s ease-in-out infinite
+}
+@keyframes brandP{
+  0%,100%{filter:drop-shadow(0 0 18px #ff440066)}
+  50%{filter:drop-shadow(0 0 38px #ff6600aa) drop-shadow(0 0 70px #ff220033)}
+}
+.brand-sub{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(.42rem,1.2vw,.68rem);
+  color:var(--ash);letter-spacing:.28em;text-transform:uppercase;margin-top:3px
+}
+.back-btn{
+  position:absolute;left:16px;top:34px;
+  background:none;border:1px solid var(--border2);color:var(--f2);
+  padding:6px 14px;border-radius:30px;
+  font-family:'Cinzel Decorative',serif;
+  font-size:.58rem;letter-spacing:.1em;cursor:pointer;
+  transition:all .25s;white-space:nowrap;z-index:10
+}
+.back-btn:hover{background:#ff440018;box-shadow:0 0 12px #ff440033}
+
+/* ── PANEL BASE ── */
+.hell-panel{
+  background:linear-gradient(135deg,var(--panel) 0%,var(--panel2) 50%,var(--panel) 100%);
+  border:1px solid var(--border);border-radius:5px;position:relative;
+  box-shadow:0 0 35px #ff110010,inset 0 0 25px #ff110008
+}
+.hell-panel::before{
+  content:'';position:absolute;inset:-1px;border-radius:5px;
+  background:linear-gradient(135deg,#ff44004a 0%,transparent 25%,transparent 75%,#ff22002a 100%);
+  pointer-events:none;z-index:0
+}
+.sec-label{
+  font-family:'Cinzel Decorative',serif;font-size:.62rem;letter-spacing:.24em;
+  color:var(--soul);text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;margin-bottom:14px
+}
+.sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#ff440033,transparent)}
+
+/* ════════════ HOME ════════════ */
+.home-inner{
+  display:flex;flex-direction:column;align-items:center;gap:44px;
+  width:100%;max-width:820px;padding:14px 0
+}
+.home-cards{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;width:100%}
+.game-card{
+  width:210px;
+  background:linear-gradient(145deg,#110005,#1e0c00,#0d0004);
+  border:1px solid var(--border);border-radius:6px;cursor:pointer;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  position:relative;overflow:hidden;
+  text-align:center;display:flex;flex-direction:column;align-items:center
+}
+.game-card::before{
+  content:'';position:absolute;inset:-1px;border-radius:6px;
+  background:linear-gradient(135deg,#ff440044 0%,transparent 40%,transparent 60%,#ff22002a 100%);
+  opacity:0;transition:opacity .3s;z-index:0
+}
+.game-card:hover{
+  transform:translateY(-8px) scale(1.03);border-color:var(--border2);
+  box-shadow:0 12px 40px #ff22003a,0 0 60px #ff110018
+}
+.game-card:hover::before{opacity:1}
+.card-icon-wrap{
+  width:100%;height:114px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;
+  background:linear-gradient(180deg,#1e0800 0%,#0e0300 100%);
+  border-bottom:1px solid var(--border)
+}
+.card-big-icon{
+  font-size:3.6rem;filter:drop-shadow(0 0 14px #ff440077);
+  animation:iFloat 3s ease-in-out infinite
+}
+.game-card:nth-child(2) .card-big-icon{animation-delay:.8s}
+.game-card:nth-child(3) .card-big-icon{animation-delay:1.5s}
+@keyframes iFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.card-body{padding:18px 14px 20px;z-index:1;position:relative;width:100%}
+.card-title{
+  font-family:'Cinzel Decorative',serif;font-size:.76rem;letter-spacing:.12em;
+  color:var(--f3);text-transform:uppercase;margin-bottom:7px
+}
+.card-desc{font-size:.86rem;color:var(--ash);line-height:1.5;font-style:italic}
+.card-play{
+  display:inline-block;margin-top:13px;padding:7px 20px;border-radius:20px;
+  background:linear-gradient(135deg,var(--f1),var(--soul));color:#fff;
+  font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.1em;
+  border:none;cursor:pointer;box-shadow:0 0 14px #ff220033;transition:all .2s
+}
+.game-card:hover .card-play{box-shadow:0 0 26px #ff440066}
+
+/* ════════════ SPIN ════════════ */
+.spin-layout{
+  display:flex;flex-wrap:wrap;gap:22px;justify-content:center;
+  width:100%;max-width:960px;padding:14px 0
+}
+.points-bar{display:flex;align-items:center;justify-content:center;margin:8px 0}
+.pts-pill{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(.62rem,1.8vw,.85rem);
+  color:var(--f3);letter-spacing:.1em;
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#190800,#2c1000);
+  border:1px solid #ff440033;padding:7px 20px;border-radius:30px;
+  box-shadow:0 0 14px #ff22001a,inset 0 0 12px #ff110010
+}
+.p-icon{animation:flick 1.8s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.65}75%{opacity:.88}}
+#pts-val{min-width:22px;text-align:center;transition:all .3s}
+.pts-bump{animation:ptsBump .45s ease-out}
+@keyframes ptsBump{0%{transform:scale(1)}50%{transform:scale(1.6);color:#fff}100%{transform:scale(1)}}
+
+.quiz-panel{flex:1;min-width:280px;max-width:430px;padding:22px;z-index:1}
+.q-text{
+  font-size:clamp(.93rem,2.2vw,1.18rem);font-weight:300;line-height:1.65;
+  color:var(--bone);margin-bottom:20px;min-height:3.8em;font-style:italic
+}
+.ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans-btn{
+  background:linear-gradient(135deg,#150700,#1e0c00);border:1px solid var(--border);
+  color:var(--bone);padding:12px 10px;border-radius:3px;
+  font-family:'Crimson Pro',serif;font-size:.9rem;cursor:pointer;
+  text-align:left;transition:all .22s;position:relative;overflow:hidden
+}
+.ans-btn::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--f1);transform:scaleY(0);transition:transform .18s
+}
+.ans-btn:hover:not(:disabled){
+  border-color:#ff440077;background:linear-gradient(135deg,#281000,#3a1800);
+  box-shadow:0 0 12px #ff22002a;transform:translateX(3px)
+}
+.ans-btn:hover:not(:disabled)::before{transform:scaleY(1)}
+.ans-btn.correct{background:linear-gradient(135deg,#082208,#0f2e0f);border-color:#44ff4466;color:#88ff88;box-shadow:0 0 18px #00ff0028;animation:cPop .45s ease}
+.ans-btn.wrong{background:linear-gradient(135deg,#280505,#380a0a);border-color:#ff222266;color:#ff7777;animation:wShk .38s ease}
+.ans-btn:disabled{cursor:not-allowed;opacity:.55}
+@keyframes cPop{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes wShk{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+.ans-key{font-family:'Cinzel Decorative',serif;font-size:.57rem;color:var(--soul);margin-right:5px}
+.fb-box{
+  margin-top:13px;padding:10px 13px;border-radius:3px;font-size:.88rem;line-height:1.5;
+  min-height:40px;opacity:0;transition:opacity .3s
+}
+.fb-box.show{opacity:1}
+.fb-ok{background:#0a220a44;border:1px solid #44ff4433;color:#88ff88}
+.fb-no{background:#28050544;border:1px solid #ff222233;color:#ff8888}
+.nxt-btn{
+  display:none;width:100%;margin-top:11px;
+  background:linear-gradient(135deg,var(--f1),var(--soul));
+  border:none;color:#fff;padding:11px;border-radius:3px;
+  font-family:'Cinzel Decorative',serif;font-size:.68rem;letter-spacing:.14em;
+  cursor:pointer;transition:all .22s;box-shadow:0 0 18px #ff22003a
+}
+.nxt-btn:hover{box-shadow:0 0 30px #ff44006a;transform:translateY(-1px)}
+.nxt-btn.show{display:block}
+.prog-bar{margin-top:16px;height:2px;background:#ffffff0e;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--f1),var(--f3));border-radius:2px;transition:width .5s ease;box-shadow:0 0 6px var(--f2)}
+
+.wheel-panel{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 14px;z-index:1}
+.wheel-wrap{position:relative;width:min(290px,80vw);height:min(290px,80vw)}
+.w-glow{
+  position:absolute;inset:-6px;border-radius:50%;
+  background:conic-gradient(from 0deg,#ff220028,#ff550044,#ff220028,#ff330033,#ff220028);
+  animation:gRot 7s linear infinite;opacity:.55
+}
+@keyframes gRot{to{transform:rotate(360deg)}}
+.spin-ring{
+  position:absolute;inset:-10px;border-radius:50%;
+  border:2px solid transparent;border-top-color:var(--f3);border-right-color:var(--f2);
+  opacity:0;transition:opacity .25s
+}
+.spin-ring.on{animation:sRing .28s linear infinite;opacity:1}
+@keyframes sRing{to{transform:rotate(360deg)}}
+.w-ptr{
+  position:absolute;top:-16px;left:50%;transform:translateX(-50%);z-index:20;
+  filter:drop-shadow(0 0 7px #ff4400)
+}
+#wcanvas{border-radius:50%;box-shadow:0 0 26px #ff22003a,0 0 55px #ff11001a;display:block}
+.w-lock{
+  position:absolute;inset:0;border-radius:50%;background:#00000060;
+  display:flex;align-items:center;justify-content:center;z-index:15;transition:opacity .45s
+}
+.w-lock.open{opacity:0;pointer-events:none}
+.w-lock-icon{font-size:2.2rem;opacity:.8;filter:drop-shadow(0 0 8px #ff4400)}
+.w-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:48px;height:48px;border-radius:50%;z-index:20;
+  background:radial-gradient(circle,#2a0800 0%,#0f0200 100%);
+  border:2px solid #ff440044;color:var(--f3);
+  font-family:'Cinzel Decorative',serif;font-size:.4rem;
+  cursor:not-allowed;transition:all .28s;
+  box-shadow:0 0 12px #ff22002a,inset 0 0 8px #ff110018;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px
+}
+.w-center.on{cursor:pointer;border-color:var(--f2);box-shadow:0 0 22px #ff440066,inset 0 0 12px #ff22002a;animation:wcP 1.5s ease-in-out infinite}
+.w-center.on:hover{transform:translate(-50%,-50%) scale(1.1)}
+@keyframes wcP{0%,100%{box-shadow:0 0 22px #ff440066}50%{box-shadow:0 0 38px #ff660099}}
+.w-icon{font-size:1.1rem;transition:transform .28s}
+.w-center.on:hover .w-icon{transform:rotate(180deg)}
+.tokens-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:32px}
+.token{
+  width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle,var(--f2) 0%,var(--f1) 60%,#440000 100%);
+  border:1.5px solid #ff660066;box-shadow:0 0 9px #ff440033;
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;
+  animation:tokF 2.8s ease-in-out infinite
+}
+.token:nth-child(2n){animation-delay:.5s}
+.token.spent{opacity:.18;background:#333;border-color:#ffffff15;box-shadow:none;animation:none}
+@keyframes tokF{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ── FORTUNE MODAL ── */
+.modal-over{
+  position:fixed;inset:0;z-index:900;background:#000000aa;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .38s;backdrop-filter:blur(5px)
+}
+.modal-over.show{opacity:1;pointer-events:all}
+.fortune-card{
+  background:linear-gradient(135deg,#0e0004,#1c0900,#0e0004);
+  border:1px solid #ff440044;border-radius:6px;padding:34px 38px;text-align:center;
+  max-width:430px;width:92%;position:relative;
+  transform:scale(.8) rotate(-2deg);transition:all .42s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 55px #ff220033,0 0 110px #ff110018
+}
+.modal-over.show .fortune-card{transform:scale(1) rotate(0deg)}
+.f-icon{font-size:3rem;display:block;margin-bottom:12px;animation:fiBnc .55s ease}
+@keyframes fiBnc{0%{transform:scale(0) rotate(-10deg)}60%{transform:scale(1.2) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+.f-type{font-family:'Cinzel Decorative',serif;font-size:.62rem;letter-spacing:.2em;color:var(--soul);margin-bottom:9px}
+.f-title{
+  font-family:'UnifrakturMaguntia',serif;font-size:clamp(1.4rem,3.5vw,2.1rem);
+  background:linear-gradient(180deg,#fff6d6,var(--f3),var(--f1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px
+}
+.f-msg{font-size:.96rem;line-height:1.65;color:var(--bone);font-style:italic;margin-bottom:24px}
+.f-close{
+  background:linear-gradient(135deg,var(--f1),var(--soul));border:none;color:#fff;
+  padding:11px 28px;border-radius:30px;font-family:'Cinzel Decorative',serif;font-size:.64rem;
+  letter-spacing:.13em;cursor:pointer;transition:all .22s;box-shadow:0 0 18px #ff22003a
+}
+.f-close:hover{box-shadow:0 0 32px #ff44006a;transform:scale(1.06)}
+
+/* ════════════ DEATH CALC ════════════ */
+.death-wrap{
+  width:100%;max-width:580px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;padding:12px 0
+}
+.death-panel{width:100%;padding:26px 24px;z-index:1}
+.death-skull{
+  font-size:2.8rem;text-align:center;display:block;margin:0 auto 6px;
+  filter:drop-shadow(0 0 12px #ff4400);animation:skB 3s ease-in-out infinite
+}
+@keyframes skB{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.death-heading{
+  font-family:'UnifrakturMaguntia',serif;font-size:clamp(1.4rem,4vw,1.9rem);
+  text-align:center;
+  background:linear-gradient(180deg,#fff6d6,var(--f3),var(--f1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:18px;filter:drop-shadow(0 0 10px #ff440044)
+}
+.death-form{display:flex;flex-direction:column;gap:12px}
+.d-field{display:flex;flex-direction:column;gap:4px}
+.d-label{font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.18em;color:var(--soul);text-transform:uppercase}
+.d-input,.d-select{
+  background:linear-gradient(135deg,#130600,#1e0c00);border:1px solid var(--border2);
+  border-radius:3px;color:var(--bone);padding:10px 13px;
+  font-family:'Crimson Pro',serif;font-size:.97rem;width:100%;
+  transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none
+}
+.d-input:focus,.d-select:focus{outline:none;border-color:var(--f2);box-shadow:0 0 14px #ff440033}
+.d-select option{background:#150600;color:var(--bone)}
+.d-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc-btn{
+  width:100%;margin-top:6px;
+  background:linear-gradient(135deg,var(--f1),var(--soul));
+  border:none;color:#fff;padding:13px;border-radius:3px;
+  font-family:'Cinzel Decorative',serif;font-size:.73rem;letter-spacing:.15em;
+  cursor:pointer;transition:all .25s;box-shadow:0 0 18px #ff22003a;text-transform:uppercase
+}
+.calc-btn:hover{box-shadow:0 0 32px #ff44006a;transform:translateY(-1px)}
+.death-result{width:100%;display:none}
+.death-result.show{display:block}
+.dr-panel{width:100%;padding:24px 22px;z-index:1;text-align:center}
+.dr-skull{font-size:2.6rem;display:block;margin-bottom:9px;animation:skB 2s ease-in-out infinite}
+.dr-date{
+  font-family:'UnifrakturMaguntia',serif;font-size:clamp(1.7rem,5vw,2.6rem);
+  background:linear-gradient(180deg,#fff6d6,var(--f3),var(--f1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 12px #ff440055);margin-bottom:5px
+}
+.dr-age{font-family:'Cinzel Decorative',serif;font-size:.67rem;letter-spacing:.13em;color:var(--ash);margin-bottom:16px}
+.dr-countdown{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.dr-unit{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:#1a0700;border:1px solid var(--border2);border-radius:3px;padding:9px 12px;min-width:56px
+}
+.dr-num{font-family:'Share Tech Mono',monospace;font-size:1.3rem;color:var(--f3)}
+.dr-ul{font-family:'Cinzel Decorative',serif;font-size:.48rem;color:var(--ash);letter-spacing:.1em}
+.dr-prophecy{font-size:.93rem;font-style:italic;color:var(--bone);line-height:1.6;margin-bottom:16px}
+.dr-bar-wrap{margin:0 auto 16px;max-width:300px;text-align:left}
+.dr-bar-label{font-family:'Cinzel Decorative',serif;font-size:.56rem;letter-spacing:.15em;color:var(--ash);margin-bottom:5px}
+.dr-bar{height:7px;background:#1a0500;border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.dr-bar-fill{height:100%;background:linear-gradient(90deg,var(--f1),var(--f3));border-radius:4px;box-shadow:0 0 8px var(--f2);transition:width 1.2s ease}
+.dr-recalc{
+  background:none;border:1px solid var(--border2);color:var(--f2);padding:8px 20px;
+  border-radius:20px;font-family:'Cinzel Decorative',serif;font-size:.6rem;cursor:pointer;
+  transition:all .22s;letter-spacing:.1em
+}
+.dr-recalc:hover{background:#ff440014;box-shadow:0 0 12px #ff440033}
+
+/* ════════════ DINO RUN ════════════ */
+.dino-wrap{
+  width:100%;max-width:700px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0
+}
+.dino-scoreboard{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.score-pill{
+  font-family:'Share Tech Mono',monospace;font-size:.82rem;color:var(--f3);
+  background:#190800;border:1px solid var(--border2);padding:5px 16px;border-radius:20px;
+  display:flex;gap:7px;align-items:center;box-shadow:0 0 10px #ff220020
+}
+.score-lbl{font-family:'Cinzel Decorative',serif;font-size:.52rem;letter-spacing:.1em;color:var(--ash)}
+.dino-box{
+  width:100%;
+  background:linear-gradient(180deg,#0e0003 0%,#1a0800 100%);
+  border:1px solid var(--border2);border-radius:5px;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 30px #ff11001a,inset 0 0 20px #ff110008
+}
+#dino-canvas{display:block;width:100%;height:auto}
+.dino-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.d-ctrl{
+  background:linear-gradient(135deg,#1e0800,#2d1200);border:1px solid var(--border2);
+  color:var(--bone);padding:11px 28px;border-radius:3px;
+  font-family:'Cinzel Decorative',serif;font-size:.66rem;letter-spacing:.12em;
+  cursor:pointer;transition:all .22s;box-shadow:0 0 10px #ff22001a;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation
+}
+.d-ctrl:hover{background:linear-gradient(135deg,#2a1200,#3d1a00);box-shadow:0 0 18px #ff44003a}
+.d-ctrl:active{transform:scale(.96)}
+.dino-hint{
+  font-family:'Cinzel Decorative',serif;font-size:.55rem;letter-spacing:.15em;
+  color:var(--ash);text-align:center
+}
+#dino-over{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:11px;background:#00000088;backdrop-filter:blur(3px)
+}
+#dino-over.show{display:flex}
+.do-title{
+  font-family:'UnifrakturMaguntia',serif;font-size:2.2rem;
+  background:linear-gradient(180deg,#fff6d6,var(--f3),var(--f1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 10px #ff440055)
+}
+.do-score{font-family:'Share Tech Mono',monospace;font-size:1.05rem;color:var(--f3)}
+.do-restart{
+  background:linear-gradient(135deg,var(--f1),var(--soul));border:none;color:#fff;
+  padding:10px 26px;border-radius:30px;font-family:'Cinzel Decorative',serif;font-size:.65rem;
+  letter-spacing:.12em;cursor:pointer;box-shadow:0 0 18px #ff22003a;transition:all .22s
+}
+.do-restart:hover{box-shadow:0 0 32px #ff44006a;transform:scale(1.06)}
+
+/* ── FOOTER ── */
+.hell-footer{
+  text-align:center;padding:12px 0 0;width:100%;
+  border-top:1px solid #ff22000e;margin-top:16px
+}
+.hell-footer p{font-size:.76rem;color:var(--ash);font-style:italic;letter-spacing:.08em}
+
+/* ── RESPONSIVE ── */
+@media(max-width:520px){
+  .ans-grid{grid-template-columns:1fr}
+  .d-row{grid-template-columns:1fr}
+  .quiz-panel,.wheel-panel{min-width:unset;width:100%}
+  .death-panel,.dr-panel{padding:18px 14px}
+  .site-header{padding-top:24px;padding-bottom:4px}
+  .back-btn{top:28px;left:12px;padding:5px 10px;font-size:.52rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     CROSS-PLATFORM INSTALL MODAL
+══════════════════════════════════ -->
+<div id="pwa-overlay">
+  <div id="pwa-card">
+    <div class="pwa-top">
+      <div class="pwa-app-icon">🔥</div>
+      <div class="pwa-title">Hell's Arcade</div>
+      <div class="pwa-sub">Install the infernal app</div>
+    </div>
+    <div class="pwa-divider"></div>
+    <div class="pwa-steps" id="pwa-steps-wrap">
+      <!-- filled dynamically per platform -->
+    </div>
+  </div>
+</div>
+
+<!-- FAB re-install button -->
+<button id="pwa-fab" onclick="showPWAModal()">🔥 Install App</button>
+
+<!-- HELL BG -->
+<div id="hell-bg">
+  <div class="ember-field" id="ember-field"></div>
+  <div class="lava-line"></div>
+</div>
+
+<!-- FORTUNE MODAL -->
+<div class="modal-over" id="fortune-modal">
+  <div class="fortune-card">
+    <span class="f-icon" id="fi">🔥</span>
+    <div class="f-type" id="ft">FATE REVEALED</div>
+    <div class="f-title" id="ftitle">Hellfire</div>
+    <div class="f-msg" id="fmsg">Your destiny is sealed.</div>
+    <button class="f-close" id="fclose">Accept My Fate</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: HOME ═══ -->
+<div class="screen active" id="screen-home">
+  <div class="site-header">
+    <div class="brand">Hell's Arcade</div>
+    <div class="brand-sub">Choose your damnation, mortal</div>
+  </div>
+  <div class="home-inner">
+    <div class="home-cards">
+      <div class="game-card" onclick="goTo('spin')">
+        <div class="card-icon-wrap"><span class="card-big-icon">🎡</span></div>
+        <div class="card-body">
+          <div class="card-title">Hell's Wheel</div>
+          <div class="card-desc">Answer dark trivia. Earn soul points. Spin the wheel and suffer — or rejoice — at your fate.</div>
+          <div class="card-play">Enter →</div>
+        </div>
+      </div>
+      <div class="game-card" onclick="goTo('death')">
+        <div class="card-icon-wrap"><span class="card-big-icon">💀</span></div>
+        <div class="card-body">
+          <div class="card-title">Death Calculator</div>
+          <div class="card-desc">The Reaper reveals your predicted death date with a live countdown. Are you ready to know?</div>
+          <div class="card-play">Calculate →</div>
+        </div>
+      </div>
+      <div class="game-card" onclick="goTo('dino')">
+        <div class="card-icon-wrap"><span class="card-big-icon">🦴</span></div>
+        <div class="card-body">
+          <div class="card-title">Reaper's Run</div>
+          <div class="card-desc">Run through the underworld. Dodge hellfire obstacles. Don't let Death catch you.</div>
+          <div class="card-play">Run →</div>
+        </div>
+      </div>
+    </div>
+    <div class="hell-footer"><p>Every choice has a consequence. Every soul has an expiry date.</p></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SPIN ═══ -->
+<div class="screen" id="screen-spin">
+  <div class="site-header">
+    <button class="back-btn" onclick="goTo('home')">← Home</button>
+    <div class="brand" style="font-size:clamp(1.6rem,5vw,3.2rem)">Hell's Wheel</div>
+    <div class="brand-sub">Answer · Earn · Spin · Suffer</div>
+  </div>
+  <div class="points-bar">
+    <div class="pts-pill">
+      <span class="p-icon">🔥</span>
+      SOUL POINTS:&nbsp;<span id="pts-val">0</span>
+    </div>
+  </div>
+  <div class="spin-layout">
+    <div class="hell-panel quiz-panel">
+      <div class="sec-label">Trial of Knowledge</div>
+      <div class="q-text" id="q-text">Summoning your trial…</div>
+      <div class="ans-grid" id="ans-grid"></div>
+      <div class="fb-box" id="fb-box"></div>
+      <button class="nxt-btn" id="nxt-btn">Next Trial →</button>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="hell-panel wheel-panel">
+      <div class="sec-label" style="justify-content:center;width:100%">Wheel of Fate</div>
+      <div class="wheel-wrap">
+        <div class="w-glow"></div>
+        <div class="spin-ring" id="spin-ring"></div>
+        <svg class="w-ptr" width="24" height="24" viewBox="0 0 24 24">
+          <defs><filter id="pf"><feGaussianBlur stdDeviation="2"/></filter></defs>
+          <polygon points="12,0 20,19 12,12 4,19" fill="#ff4400" filter="url(#pf)" opacity=".5"/>
+          <polygon points="12,0 20,19 12,12 4,19" fill="#ff5500"/>
+        </svg>
+        <canvas id="wcanvas" width="270" height="270"></canvas>
+        <div class="w-lock" id="w-lock"><span class="w-lock-icon">🔒</span></div>
+        <button class="w-center" id="spin-btn" disabled>
+          <span class="w-icon">⚡</span><span>SPIN</span>
+        </button>
+      </div>
+      <div class="tokens-row" id="tokens-row"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: DEATH ═══ -->
+<div class="screen" id="screen-death">
+  <div class="site-header">
+    <button class="back-btn" onclick="goTo('home')">← Home</button>
+    <div class="brand" style="font-size:clamp(1.6rem,5vw,3rem)">Death Calculator</div>
+    <div class="brand-sub">The Reaper knows your time</div>
+  </div>
+  <div class="death-wrap">
+    <div class="hell-panel death-panel" id="death-form-wrap">
+      <span class="death-skull">💀</span>
+      <div class="death-heading">Reveal Your Fate</div>
+      <div class="death-form">
+        <div class="d-row">
+          <div class="d-field">
+            <label class="d-label">Date of Birth</label>
+            <input class="d-input" type="date" id="d-dob">
+          </div>
+          <div class="d-field">
+            <label class="d-label">Sex at Birth</label>
+            <select class="d-select" id="d-sex">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-field">
+          <label class="d-label">Country / Region</label>
+          <select class="d-select" id="d-country">
+            <option value="73">🌍 Global Average (73 yrs)</option>
+            <option value="84">🇯🇵 Japan (84 yrs)</option>
+            <option value="83">🇪🇸 Spain / Italy (83 yrs)</option>
+            <option value="83">🇦🇺 Australia / Switzerland (83 yrs)</option>
+            <option value="81">🇬🇧 UK / France (81 yrs)</option>
+            <option value="77">🇺🇸 United States (77 yrs)</option>
+            <option value="73">🌏 South / East Asia avg (73 yrs)</option>
+            <option value="63">🌍 Sub-Saharan Africa avg (63 yrs)</option>
+          </select>
+        </div>
+        <div class="d-row">
+          <div class="d-field">
+            <label class="d-label">Lifestyle</label>
+            <select class="d-select" id="d-life">
+              <option value="2">🏃 Very Active</option>
+              <option value="0" selected>🚶 Moderate</option>
+              <option value="-3">🛋️ Sedentary</option>
+            </select>
+          </div>
+          <div class="d-field">
+            <label class="d-label">Smoking</label>
+            <select class="d-select" id="d-smoke">
+              <option value="0">🚭 Never</option>
+              <option value="-3">🚬 Former smoker</option>
+              <option value="-8">🚬 Current smoker</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-row">
+          <div class="d-field">
+            <label class="d-label">Diet Quality</label>
+            <select class="d-select" id="d-diet">
+              <option value="2">🥗 Excellent</option>
+              <option value="0" selected>🍽️ Average</option>
+              <option value="-3">🍔 Poor</option>
+            </select>
+          </div>
+          <div class="d-field">
+            <label class="d-label">Stress Level</label>
+            <select class="d-select" id="d-stress">
+              <option value="1">😌 Low</option>
+              <option value="0" selected>😐 Medium</option>
+              <option value="-2">😰 High</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcDeath()">🔮 Reveal My Death Date</button>
+      </div>
+    </div>
+    <div class="death-result" id="death-result">
+      <div class="hell-panel dr-panel">
+        <span class="dr-skull" id="dr-skull">💀</span>
+        <div class="dr-date" id="dr-date">—</div>
+        <div class="dr-age" id="dr-age">Calculating…</div>
+        <div class="dr-countdown" id="dr-countdown"></div>
+        <div class="dr-bar-wrap">
+          <div class="dr-bar-label">Life Consumed</div>
+          <div class="dr-bar"><div class="dr-bar-fill" id="dr-bar-fill" style="width:0%"></div></div>
+        </div>
+        <div class="dr-prophecy" id="dr-prophecy"></div>
+        <button class="dr-recalc" onclick="resetDeath()">↩ Recalculate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: DINO ═══ -->
+<div class="screen" id="screen-dino">
+  <div class="site-header">
+    <button class="back-btn" onclick="stopDino();goTo('home')">← Home</button>
+    <div class="brand" style="font-size:clamp(1.6rem,5vw,3rem)">Reaper's Run</div>
+    <div class="brand-sub">Run. Jump. Survive the underworld.</div>
+  </div>
+  <div class="dino-wrap">
+    <div class="dino-scoreboard">
+      <div class="score-pill"><span class="score-lbl">SCORE</span><span id="d-score">0</span></div>
+      <div class="score-pill"><span class="score-lbl">BEST</span><span id="d-best">0</span></div>
+      <div class="score-pill"><span class="score-lbl">SPEED</span><span id="d-spd">1.0×</span></div>
+    </div>
+    <div class="dino-box">
+      <canvas id="dino-canvas"></canvas>
+      <div id="dino-over">
+        <div class="do-title">You Died</div>
+        <div class="do-score" id="do-score">Score: 0</div>
+        <button class="do-restart" onclick="restartDino()">Rise Again</button>
+      </div>
+    </div>
+    <div class="dino-controls">
+      <button class="d-ctrl" id="btn-jump" ontouchstart="touchJump(event)" onclick="dinoJump()">⬆ Jump</button>
+      <button class="d-ctrl" id="btn-duck" ontouchstart="touchDuck(event)" onclick="dinoDuck()">⬇ Duck</button>
+    </div>
+    <div class="dino-hint">Space / ↑ = Jump &nbsp;·&nbsp; ↓ = Duck &nbsp;·&nbsp; Tap canvas to jump</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ─── NAV ─── */
+const screens={
+  home:document.getElementById('screen-home'),
+  spin:document.getElementById('screen-spin'),
+  death:document.getElementById('screen-death'),
+  dino:document.getElementById('screen-dino')
+};
+function goTo(id){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  screens[id].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='dino') startDino();
+  else stopDino();
+}
+
+/* ════════════════════════════════════════
+   CROSS-PLATFORM PWA INSTALL SYSTEM
+════════════════════════════════════════ */
+(function(){
+  // ── Register SW from inline blob ──
+  const SW_CODE=`
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>clients.claim());
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(
+    caches.open('hells-arcade-v1').then(c=>
+      c.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+        if(res&&res.status===200&&res.type==='basic')c.put(e.request,res.clone());
+        return res;
+      }))
+    )
+  );
+});`;
+  const swBlob=new Blob([SW_CODE],{type:'application/javascript'});
+  const swURL=URL.createObjectURL(swBlob);
+  if('serviceWorker'in navigator){
+    navigator.serviceWorker.register(swURL).catch(()=>{});
+  }
+
+  // ── Inject manifest via blob ──
+  const MANIFEST={
+    name:"Hell's Arcade",short_name:"Hell's Arcade",
+    description:"Spin, Calculate your Death, and Run from the Reaper",
+    start_url:"./",display:"standalone",
+    background_color:"#040002",theme_color:"#080003",
+    orientation:"portrait-primary",
+    icons:[
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230e0004'/%3E%3Ctext x='256' y='340' font-size='300' text-anchor='middle'%3E🔥%3C/text%3E%3C/svg%3E",
+       sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}
+    ]
+  };
+  const mBlob=new Blob([JSON.stringify(MANIFEST)],{type:'application/json'});
+  const mURL=URL.createObjectURL(mBlob);
+  const mLink=document.createElement('link');
+  mLink.rel='manifest';mLink.href=mURL;
+  document.head.appendChild(mLink);
+
+  // ── Platform detection ──
+  const ua=navigator.userAgent;
+  const isIOS=/iPad|iPhone|iPod/.test(ua)&&!window.MSStream;
+  const isSafari=/^((?!chrome|android).)*safari/i.test(ua);
+  const isAndroid=/android/i.test(ua);
+  const isSamsung=/SamsungBrowser/i.test(ua);
+  const isFirefox=/Firefox/i.test(ua);
+  const isOpera=/OPR|Opera/i.test(ua);
+  const isEdge=/Edg\//.test(ua);
+  const isChrome=/Chrome\//.test(ua)&&!isEdge&&!isOpera&&!isSamsung;
+  const isDesktop=!/Mobi|Android|iPhone|iPad/.test(ua);
+  const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+
+  let deferredPrompt=null;
+  const KEY='hells_arcade_pwa_dismissed';
+  const overlay=document.getElementById('pwa-overlay');
+  const fab=document.getElementById('pwa-fab');
+  const wrap=document.getElementById('pwa-steps-wrap');
+
+  // ── Build per-platform instructions ──
+  function buildSteps(){
+    if(deferredPrompt){
+      // Chrome/Edge/Samsung/Android with native prompt
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Install Instantly</div>
+        <div style="text-align:center;margin-bottom:16px;font-family:'Crimson Pro',serif;font-size:.94rem;color:var(--bone);line-height:1.5;font-style:italic">
+          Add Hell's Arcade to your home screen for the full infernal experience — runs offline, no browser chrome.
+        </div>
+        <div class="pwa-badges">
+          <span class="pwa-badge">🤖 Android</span>
+          <span class="pwa-badge">💻 Chrome</span>
+          <span class="pwa-badge">🌐 Edge</span>
+          <span class="pwa-badge">📱 Samsung</span>
+        </div>
+        <div class="pwa-actions">
+          <button class="pwa-btn-install" id="pwa-do-install">🔥 Install Now</button>
+          <button class="pwa-btn-later" id="pwa-later">Later</button>
+        </div>`;
+      document.getElementById('pwa-do-install').onclick=async()=>{
+        deferredPrompt.prompt();
+        const{outcome}=await deferredPrompt.userChoice;
+        deferredPrompt=null;
+        if(outcome==='accepted') showInstalled();
+        else hidePWAModal();
+      };
+    } else if(isIOS&&isSafari){
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Safari on iOS / iPadOS</div>
+        <div class="pwa-steps-list">
+          <div class="pwa-step"><div class="pwa-step-num">1</div><div class="pwa-step-text">Tap the <strong>Share</strong> button (□↑) at the bottom of Safari</div></div>
+          <div class="pwa-step"><div class="pwa-step-num">2</div><div class="pwa-step-text">Scroll down and tap <strong>"Add to Home Screen"</strong></div></div>
+          <div class="pwa-step"><div class="pwa-step-num">3</div><div class="pwa-step-text">Tap <strong>"Add"</strong> — the app icon appears on your home screen</div></div>
+        </div>
+        <div class="pwa-badges"><span class="pwa-badge">🍎 iPhone</span><span class="pwa-badge">📱 iPad</span></div>
+        <div class="pwa-actions"><button class="pwa-btn-later" id="pwa-later" style="flex:1">Got it — I'll install</button></div>`;
+    } else if(isAndroid&&isFirefox){
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Firefox on Android</div>
+        <div class="pwa-steps-list">
+          <div class="pwa-step"><div class="pwa-step-num">1</div><div class="pwa-step-text">Tap the <strong>⋮ menu</strong> (top right)</div></div>
+          <div class="pwa-step"><div class="pwa-step-num">2</div><div class="pwa-step-text">Tap <strong>"Install"</strong> or <strong>"Add to Home Screen"</strong></div></div>
+          <div class="pwa-step"><div class="pwa-step-num">3</div><div class="pwa-step-text">Confirm — the app installs to your home screen</div></div>
+        </div>
+        <div class="pwa-badges"><span class="pwa-badge">🦊 Firefox Android</span></div>
+        <div class="pwa-actions"><button class="pwa-btn-later" id="pwa-later" style="flex:1">Got it</button></div>`;
+    } else if(isDesktop&&isFirefox){
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Firefox Desktop</div>
+        <div class="pwa-steps-list">
+          <div class="pwa-step"><div class="pwa-step-num">1</div><div class="pwa-step-text">Look for the <strong>🏠 house icon</strong> in the address bar</div></div>
+          <div class="pwa-step"><div class="pwa-step-num">2</div><div class="pwa-step-text">Click it and select <strong>"Install"</strong></div></div>
+          <div class="pwa-step"><div class="pwa-step-num">3</div><div class="pwa-step-text">The app opens in its own window — bookmark-free</div></div>
+        </div>
+        <div class="pwa-badges"><span class="pwa-badge">🦊 Firefox</span></div>
+        <div class="pwa-actions"><button class="pwa-btn-later" id="pwa-later" style="flex:1">Got it</button></div>`;
+    } else if(isDesktop&&isEdge){
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Microsoft Edge</div>
+        <div class="pwa-steps-list">
+          <div class="pwa-step"><div class="pwa-step-num">1</div><div class="pwa-step-text">Click the <strong>⊕ install icon</strong> in the address bar</div></div>
+          <div class="pwa-step"><div class="pwa-step-num">2</div><div class="pwa-step-text">Click <strong>"Install"</strong> in the popup</div></div>
+          <div class="pwa-step"><div class="pwa-step-num">3</div><div class="pwa-step-text">Hell's Arcade opens as a standalone desktop app</div></div>
+        </div>
+        <div class="pwa-badges"><span class="pwa-badge">🌐 Edge</span><span class="pwa-badge">💻 Windows</span><span class="pwa-badge">🍎 macOS</span></div>
+        <div class="pwa-actions"><button class="pwa-btn-install" id="pwa-do-install">🔥 Install Now</button><button class="pwa-btn-later" id="pwa-later">Later</button></div>`;
+      // Edge also fires beforeinstallprompt so button may already be wired above
+    } else if(isDesktop){
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Install on Desktop</div>
+        <div class="pwa-steps-list">
+          <div class="pwa-step"><div class="pwa-step-num">1</div><div class="pwa-step-text">Look for the <strong>⊕ install icon</strong> or <strong>📥</strong> in your browser's address bar</div></div>
+          <div class="pwa-step"><div class="pwa-step-num">2</div><div class="pwa-step-text">Click it and choose <strong>"Install"</strong></div></div>
+          <div class="pwa-step"><div class="pwa-step-num">3</div><div class="pwa-step-text">The app runs in its own window — no browser needed</div></div>
+        </div>
+        <div class="pwa-badges"><span class="pwa-badge">💻 Chrome</span><span class="pwa-badge">🌐 Edge</span><span class="pwa-badge">🦊 Firefox</span></div>
+        <div class="pwa-actions"><button class="pwa-btn-later" id="pwa-later" style="flex:1">Got it</button></div>`;
+    } else {
+      // Generic Android / unknown mobile
+      wrap.innerHTML=`
+        <div class="pwa-step-title">Add to Home Screen</div>
+        <div class="pwa-steps-list">
+          <div class="pwa-step"><div class="pwa-step-num">1</div><div class="pwa-step-text">Tap your browser's <strong>menu (⋮ or ☰)</strong></div></div>
+          <div class="pwa-step"><div class="pwa-step-num">2</div><div class="pwa-step-text">Select <strong>"Add to Home Screen"</strong> or <strong>"Install App"</strong></div></div>
+          <div class="pwa-step"><div class="pwa-step-num">3</div><div class="pwa-step-text">Confirm — the app icon appears on your home screen</div></div>
+        </div>
+        <div class="pwa-badges"><span class="pwa-badge">🤖 Android</span><span class="pwa-badge">📱 Mobile</span></div>
+        <div class="pwa-actions"><button class="pwa-btn-later" id="pwa-later" style="flex:1">Got it</button></div>`;
+    }
+    // wire "Later" button
+    const laterBtn=document.getElementById('pwa-later');
+    if(laterBtn) laterBtn.onclick=hidePWAModal;
+  }
+
+  function showInstalled(){
+    wrap.innerHTML=`
+      <div style="text-align:center;padding:14px 0">
+        <div style="font-size:3rem;margin-bottom:10px">✅</div>
+        <div style="font-family:'UnifrakturMaguntia',serif;font-size:1.8rem;
+          background:linear-gradient(180deg,#fff6d6,var(--f3),var(--f1));
+          -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+          margin-bottom:8px">Installed!</div>
+        <div style="font-family:'Crimson Pro',serif;font-size:.95rem;color:var(--ash);font-style:italic;margin-bottom:18px">Hell's Arcade lives on your device now.</div>
+        <button class="pwa-btn-install" onclick="hidePWAModal()" style="max-width:200px;margin:0 auto;display:block">Enter the Arcade 🔥</button>
+      </div>`;
+    setTimeout(hidePWAModal,3500);
+    localStorage.setItem(KEY,'installed');
+  }
+
+  window.showPWAModal=function(){
+    if(isStandalone)return;
+    buildSteps();
+    overlay.classList.add('show');
+  };
+  window.hidePWAModal=function(){
+    overlay.classList.remove('show');
+    // show FAB if install is still possible
+    if(!isStandalone&&!localStorage.getItem(KEY+'_no')){
+      fab.classList.add('show');
+    }
+    localStorage.setItem(KEY+'_no','1');
+  };
+
+  // Capture native install prompt (Chrome/Edge/Android)
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();
+    deferredPrompt=e;
+  });
+  window.addEventListener('appinstalled',()=>{
+    fab.classList.remove('show');
+    overlay.classList.remove('show');
+    localStorage.setItem(KEY,'installed');
+  });
+
+  // Auto-show on load (once, after short delay for drama)
+  if(!isStandalone&&!localStorage.getItem(KEY)){
+    window.addEventListener('load',()=>{
+      setTimeout(()=>{
+        buildSteps();
+        overlay.classList.add('show');
+      },1200);
+    });
+  }
+})();
+
+/* ─── EMBERS ─── */
+const ef=document.getElementById('ember-field');
+function mkEmber(){
+  const e=document.createElement('div');e.className='ember';
+  const s=Math.random()*3+1.5;
+  e.style.cssText=`left:${Math.random()*100}%;bottom:0;width:${s}px;height:${s}px;`+
+    `--drift:${(Math.random()-.5)*100}px;`+
+    `animation-duration:${Math.random()*5+5}s;animation-delay:${Math.random()*4}s;`+
+    `background:${Math.random()>.5?'#ff6600':'#ffaa00'};`+
+    `box-shadow:0 0 ${s*2}px ${Math.random()>.5?'#ff6600':'#ffaa00'}`;
+  ef.appendChild(e);
+  e.addEventListener('animationend',()=>e.remove());
+}
+setInterval(mkEmber,320);
+for(let i=0;i<18;i++)setTimeout(mkEmber,i*120);
+
+/* ═══════════════════════════════════
+   SPIN WHEEL GAME
+═══════════════════════════════════ */
+const QS=[
+  {q:"Which river in the underworld causes forgetfulness?",a:["Styx","Lethe","Phlegethon","Acheron"],c:1,pts:2,ex:"Lethe — 'Oblivion' — erased all earthly memories before reincarnation."},
+  {q:"How many circles of Hell appear in Dante's Inferno?",a:["7","9","12","6"],c:1,pts:1,ex:"9 circles, from Limbo all the way down to Treachery."},
+  {q:"Which creature in Greek myth had 100 eyes?",a:["Cerberus","Medusa","Argus Panoptes","Typhon"],c:2,pts:2,ex:"Argus Panoptes — the all-seeing giant — was Hera's unrelenting guardian."},
+  {q:"In Norse myth, which realm receives those who die of illness?",a:["Valhalla","Niflheim","Helheim","Muspelheim"],c:2,pts:2,ex:"Helheim, ruled by Hel, receives those who die of sickness or old age."},
+  {q:"What does 'Lucifer' literally mean in Latin?",a:["Fallen Star","Light Bearer","Dark Prince","Morning Shadow"],c:1,pts:1,ex:"'Lucifer' translates as 'Light Bearer' or 'Morning Star'."},
+  {q:"Which Greek underworld river was made of fire?",a:["Styx","Lethe","Cocytus","Phlegethon"],c:3,pts:2,ex:"Phlegethon — 'river of fire' — was said to flow with flames."},
+  {q:"How many heads does Cerberus traditionally have?",a:["2","3","5","7"],c:1,pts:1,ex:"Three heads — often representing past, present and future."},
+  {q:"Which demon is known as 'Lord of the Flies'?",a:["Mephisto","Asmodeus","Beelzebub","Baphomet"],c:2,pts:2,ex:"Beelzebub ('Lord of the Flies') is one of the seven princes of Hell."},
+];
+const WS=[
+  {label:"Hellfire\nJackpot",color:["#ff2200","#ff5500"],icon:"🔥",ft:{title:"Hellfire Jackpot",msg:"The infernal flames crown you! Your soul burns brightest — a terrifying honour.",icon:"🔥",type:"JACKPOT"}},
+  {label:"Soul\nDrained",color:["#1a0000","#330000"],icon:"💀",ft:{title:"Soul Drained",msg:"The abyss feasts upon your essence. Your next trial shall be twice as treacherous.",icon:"💀",type:"CURSE"}},
+  {label:"Demon's\nGift",color:["#3d0066","#5a0088"],icon:"👿",ft:{title:"Demon's Gift",msg:"A dark benefactor grants a twisted boon. Beware — demons never give freely.",icon:"👿",type:"GIFT"}},
+  {label:"Eternal\nPain",color:["#4d0000","#880000"],icon:"⚡",ft:{title:"Eternal Pain",msg:"Unending torment — yet still you rise. Impressive, mortal.",icon:"⚡",type:"PAIN"}},
+  {label:"Golden\nChains",color:["#664400","#aa7700"],icon:"⛓",ft:{title:"Golden Chains",msg:"Wealth and imprisonment entwined — you gain much but lose your freedom.",icon:"⛓",type:"MIXED"}},
+  {label:"Brimstone\nBoon",color:["#553300","#884400"],icon:"💎",ft:{title:"Brimstone Boon",msg:"Crystallised hellfire forms at your feet — rarer than any earthly gem.",icon:"💎",type:"RARE"}},
+  {label:"Wrath of\nBeelzebub",color:["#330011","#660022"],icon:"😈",ft:{title:"Wrath of Beelzebub",msg:"The Lord of Flies turns his gaze upon you. His fury reshapes your very fate.",icon:"😈",type:"WRATH"}},
+  {label:"Redemption\nFlame",color:["#004422","#007744"],icon:"✨",ft:{title:"Redemption Flame",msg:"Against all odds — a flicker of light in eternal dark. Not all is lost.",icon:"✨",type:"HOPE"}},
+];
+
+const sp={qIdx:0,answered:false,pts:0,spins:0,total:0,spinning:false,angle:0};
+
+const wc=document.getElementById('wcanvas');
+const wctx=wc.getContext('2d');
+const WW=wc.width,CX=WW/2,CY=WW/2,WR=WW/2-7,NS=WS.length,ARC=(Math.PI*2)/NS;
+
+function drawWheel(ang=0){
+  wctx.clearRect(0,0,WW,WW);
+  for(let i=0;i<NS;i++){
+    const sa=ang+i*ARC-Math.PI/2,ea=sa+ARC,seg=WS[i];
+    wctx.save();wctx.beginPath();wctx.moveTo(CX,CY);wctx.arc(CX,CY,WR,sa,ea);wctx.closePath();
+    const mid=sa+ARC/2,gx=CX+Math.cos(mid)*WR*.6,gy=CY+Math.sin(mid)*WR*.6;
+    const g=wctx.createRadialGradient(CX,CY,WR*.08,gx,gy,WR*.6);
+    g.addColorStop(0,seg.color[0]);g.addColorStop(1,seg.color[1]);
+    wctx.fillStyle=g;wctx.fill();
+    wctx.strokeStyle='#ff220028';wctx.lineWidth=1.2;wctx.stroke();
+    wctx.save();wctx.translate(CX,CY);wctx.rotate(mid);
+    const tr=WR*.62;
+    wctx.font=`${WW*.068}px serif`;wctx.textAlign='center';wctx.textBaseline='middle';
+    wctx.fillText(seg.icon,tr,-WW*.03);
+    wctx.font=`600 ${WW*.035}px 'Cinzel Decorative',serif`;
+    wctx.fillStyle='#f0d8b8';wctx.shadowColor='#000';wctx.shadowBlur=5;
+    seg.label.split('\n').forEach((l,li)=>wctx.fillText(l,tr,WW*.024+li*WW*.035));
+    wctx.restore();wctx.restore();
+  }
+  const cg=wctx.createRadialGradient(CX,CY,0,CX,CY,25);
+  cg.addColorStop(0,'#3d1000');cg.addColorStop(1,'#0f0300');
+  wctx.beginPath();wctx.arc(CX,CY,25,0,Math.PI*2);wctx.fillStyle=cg;wctx.fill();
+  wctx.strokeStyle='#ff440044';wctx.lineWidth=2;wctx.stroke();
+}
+drawWheel();
+
+function renderTokens(){
+  const r=document.getElementById('tokens-row');r.innerHTML='';
+  if(!sp.total){
+    r.innerHTML=`<div style="color:var(--ash);font-style:italic;font-size:.8rem;text-align:center">Answer correctly to earn spins</div>`;
+    return;
+  }
+  for(let i=0;i<sp.total;i++){
+    const t=document.createElement('div');
+    t.className='token'+(i>=sp.spins?' spent':'');
+    t.textContent='🔥';r.appendChild(t);
+  }
+}
+
+function loadQ(){
+  const q=QS[sp.qIdx];sp.answered=false;
+  document.getElementById('q-text').textContent=q.q;
+  const g=document.getElementById('ans-grid');g.innerHTML='';
+  ['A','B','C','D'].forEach((k,i)=>{
+    const b=document.createElement('button');b.className='ans-btn';
+    b.innerHTML=`<span class="ans-key">${k}.</span>${q.a[i]}`;
+    b.onclick=()=>ansQ(i,q);g.appendChild(b);
+  });
+  document.getElementById('fb-box').className='fb-box';
+  document.getElementById('fb-box').textContent='';
+  document.getElementById('nxt-btn').className='nxt-btn';
+  document.getElementById('prog-fill').style.width=(sp.qIdx/QS.length*100)+'%';
+}
+
+function ansQ(idx,q){
+  if(sp.answered)return;sp.answered=true;
+  const btns=document.querySelectorAll('.ans-btn');btns.forEach(b=>b.disabled=true);
+  const ok=idx===q.c;
+  btns[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)btns[q.c].classList.add('correct');
+  const fb=document.getElementById('fb-box');
+  if(ok){
+    sp.pts+=q.pts;sp.spins+=q.pts;sp.total+=q.pts;
+    const pv=document.getElementById('pts-val');pv.textContent=sp.pts;
+    pv.classList.remove('pts-bump');void pv.offsetWidth;pv.classList.add('pts-bump');
+    fb.className='fb-box fb-ok show';
+    fb.innerHTML=`<strong>✅ Correct!</strong> +${q.pts} soul point${q.pts>1?'s':''} — ${q.ex}`;
+    renderTokens();enableWheel();setTimeout(autoSpin,650);
+  }else{
+    fb.className='fb-box fb-no show';
+    fb.innerHTML=`<strong>❌ Wrong.</strong> Answer: <em>${q.a[q.c]}</em>. ${q.ex}`;
+  }
+  const nb=document.getElementById('nxt-btn');
+  nb.classList.add('show');
+  nb.onclick=()=>{sp.qIdx=(sp.qIdx+1)%QS.length;loadQ();};
+}
+
+function enableWheel(){
+  document.getElementById('w-lock').classList.add('open');
+  const sb=document.getElementById('spin-btn');sb.disabled=false;sb.classList.add('on');
+}
+function autoSpin(){if(!sp.spinning&&sp.spins>0)startSpin();}
+function startSpin(){
+  if(sp.spinning||sp.spins<=0)return;
+  sp.spinning=true;sp.spins--;renderTokens();
+  const sb=document.getElementById('spin-btn');sb.disabled=true;sb.classList.remove('on');
+  document.getElementById('spin-ring').classList.add('on');
+  const tgt=Math.floor(Math.random()*NS);
+  const revs=5+Math.random()*3;
+  const fa=revs*Math.PI*2+(Math.PI/2-(tgt+.5)*ARC);
+  const dur=4000+Math.random()*1400,t0=performance.now(),a0=sp.angle;
+  const ease=t=>1-Math.pow(1-t,3.6);
+  function frame(now){
+    const el=now-t0,t=Math.min(el/dur,1);
+    sp.angle=a0+fa*ease(t);drawWheel(sp.angle);
+    if(t<1){requestAnimationFrame(frame);}
+    else{
+      sp.spinning=false;document.getElementById('spin-ring').classList.remove('on');
+      setTimeout(()=>showFortune(WS[tgt]),300);
+      if(sp.spins>0){sb.disabled=false;sb.classList.add('on');}
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function showFortune(seg){
+  const f=seg.ft;
+  document.getElementById('fi').textContent=f.icon;
+  document.getElementById('ft').textContent=f.type;
+  document.getElementById('ftitle').textContent=f.title;
+  document.getElementById('fmsg').textContent=f.msg;
+  document.getElementById('fortune-modal').classList.add('show');
+}
+document.getElementById('fclose').onclick=()=>{
+  document.getElementById('fortune-modal').classList.remove('show');
+  if(sp.spins>0)setTimeout(autoSpin,400);
+};
+document.getElementById('spin-btn').onclick=startSpin;
+renderTokens();loadQ();
+
+/* ═══════════════════════════════════
+   DEATH CALCULATOR
+═══════════════════════════════════ */
+const PROPH=[
+  "The Reaper's ledger never lies. Make each remaining moment legendary.",
+  "Mortality is the one appointment no soul can cancel. Use the time well.",
+  "The hourglass drains. Every grain is a moment you can never reclaim.",
+  "Death comes not as punishment, but as the final full stop on your story. Write it well.",
+  "The stars recorded your arrival; they have already calculated your departure.",
+  "Between birth and death lies everything — and everything is running out.",
+  "You have been allotted your breaths. Spend them on things that matter."
+];
+
+let cdTimer=null;
+document.getElementById('d-dob').max=new Date().toISOString().split('T')[0];
+
+function calcDeath(){
+  const dob=new Date(document.getElementById('d-dob').value);
+  if(isNaN(dob)){alert('Please enter your date of birth.');return;}
+  const base=parseInt(document.getElementById('d-country').value)||73;
+  const sex=document.getElementById('d-sex').value;
+  const sadj=sex==='female'?3:sex==='male'?0:1;
+  const adj=sadj+
+    parseInt(document.getElementById('d-life').value||0)+
+    parseInt(document.getElementById('d-smoke').value||0)+
+    parseInt(document.getElementById('d-diet').value||0)+
+    parseInt(document.getElementById('d-stress').value||0);
+  const lifeYrs=Math.max(50,Math.min(105,base+adj));
+  const dd=new Date(dob);dd.setFullYear(dob.getFullYear()+lifeYrs);
+  const now=new Date();
+  const ageYrs=(now-dob)/(1000*60*60*24*365.25);
+  const pct=Math.min(99.5,(ageYrs/lifeYrs)*100);
+  document.getElementById('dr-date').textContent=dd.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dr-age').textContent=`Predicted lifespan: ${lifeYrs} yrs · You are ${Math.floor(ageYrs)} now`;
+  document.getElementById('dr-prophecy').textContent=PROPH[Math.floor(Math.random()*PROPH.length)];
+  const skulls=['👶','🧒','👦','🧑','👨','🧓','👴','💀'];
+  document.getElementById('dr-skull').textContent=skulls[Math.min(7,Math.floor(ageYrs/10))];
+  setTimeout(()=>document.getElementById('dr-bar-fill').style.width=pct+'%',120);
+  clearInterval(cdTimer);
+  function tick(){
+    const diff=dd-new Date();
+    if(diff<=0){clearInterval(cdTimer);return;}
+    const d=Math.floor(diff/864e5),
+          h=Math.floor((diff%864e5)/36e5),
+          m=Math.floor((diff%36e5)/6e4),
+          s=Math.floor((diff%6e4)/1e3);
+    document.getElementById('dr-countdown').innerHTML=
+      `<div class="dr-unit"><span class="dr-num">${d.toLocaleString()}</span><span class="dr-ul">Days</span></div>
+       <div class="dr-unit"><span class="dr-num">${String(h).padStart(2,'0')}</span><span class="dr-ul">Hours</span></div>
+       <div class="dr-unit"><span class="dr-num">${String(m).padStart(2,'0')}</span><span class="dr-ul">Mins</span></div>
+       <div class="dr-unit"><span class="dr-num">${String(s).padStart(2,'0')}</span><span class="dr-ul">Secs</span></div>`;
+  }
+  tick();cdTimer=setInterval(tick,1000);
+  document.getElementById('death-form-wrap').style.display='none';
+  document.getElementById('death-result').classList.add('show');
+}
+function resetDeath(){
+  clearInterval(cdTimer);
+  document.getElementById('death-form-wrap').style.display='';
+  document.getElementById('death-result').classList.remove('show');
+  document.getElementById('dr-bar-fill').style.width='0%';
+}
+
+/* ═══════════════════════════════════
+   DINO / REAPER'S RUN  — fully fixed
+═══════════════════════════════════ */
+const dc2=document.getElementById('dino-canvas');
+const dctx=dc2.getContext('2d');
+
+// Canvas sizing — match the container width properly
+function resizeDinoCanvas(){
+  const box=dc2.parentElement;
+  const W=box.clientWidth||680;
+  const H=Math.max(190, Math.min(240, Math.floor(W*0.32)));
+  dc2.width=W;
+  dc2.height=H;
+  return {W,H};
+}
+
+let DW,DH,GND;
+let dino,obs,clouds2,dscore,dbest=0,dspeed,running,started,dAnimId,dFrame;
+
+function initDino(){
+  const dim=resizeDinoCanvas();
+  DW=dim.W; DH=dim.H;
+  GND=DH-46;
+  dino={x:65,y:GND,w:30,h:38,vy:0,jump:false,duck:false,frame:0,ft:0};
+  obs=[];clouds2=[];dscore=0;dspeed=4.5;running=false;started=false;dFrame=0;
+  if(dAnimId){cancelAnimationFrame(dAnimId);dAnimId=null;}
+  document.getElementById('dino-over').classList.remove('show');
+  updateDUI();drawDFrame();
+}
+
+function drawDFrame(){
+  dctx.clearRect(0,0,DW,DH);
+  // sky gradient
+  const sk=dctx.createLinearGradient(0,0,0,DH);
+  sk.addColorStop(0,'#080003');sk.addColorStop(1,'#180600');
+  dctx.fillStyle=sk;dctx.fillRect(0,0,DW,DH);
+  // stars
+  dctx.fillStyle='#ffffff18';
+  [[80,40],[200,22],[380,35],[540,28],[150,55],[610,42],[310,16],[470,44],[420,18],[260,50]].forEach(([x,y])=>{
+    dctx.beginPath();dctx.arc(x%(DW-10)+5,y,1,0,Math.PI*2);dctx.fill();
+  });
+  // ground
+  const gg=dctx.createLinearGradient(0,GND,0,DH);
+  gg.addColorStop(0,'#3d1500');gg.addColorStop(1,'#0f0300');
+  dctx.fillStyle=gg;dctx.fillRect(0,GND,DW,DH-GND);
+  // glowing ground line
+  dctx.shadowColor='#ff3300';dctx.shadowBlur=10;
+  dctx.fillStyle='#ff330088';dctx.fillRect(0,GND,DW,2);
+  dctx.shadowBlur=0;
+  // lava cracks
+  dctx.strokeStyle='#ff330022';dctx.lineWidth=1;
+  for(let i=0;i<5;i++){
+    const lx=(dFrame*0.8+(i*DW/5))%DW;
+    dctx.beginPath();dctx.moveTo(lx,GND+4);dctx.lineTo(lx+15,GND+16);dctx.lineTo(lx+8,GND+28);dctx.stroke();
+  }
+  // wisps / clouds
+  clouds2.forEach(c=>{
+    dctx.globalAlpha=.15;dctx.fillStyle='#ff4400';
+    dctx.beginPath();dctx.ellipse(c.x,c.y,c.w,c.h*.5,0,0,Math.PI*2);dctx.fill();
+    dctx.globalAlpha=1;
+  });
+  // obstacles
+  obs.forEach(o=>{
+    if(o.type==='cactus'){
+      // main body
+      dctx.fillStyle='#cc2200';dctx.shadowColor='#ff4400';dctx.shadowBlur=12;
+      dctx.fillRect(o.x,o.y,o.w,o.h);
+      // arms
+      dctx.fillRect(o.x-8,o.y+Math.floor(o.h*.3),8,Math.floor(o.h*.35));
+      dctx.fillRect(o.x+o.w,o.y+Math.floor(o.h*.3),8,Math.floor(o.h*.35));
+      // spike tip
+      dctx.fillStyle='#ff6600';
+      dctx.fillRect(o.x+Math.floor(o.w/2)-3,o.y-6,6,9);
+      dctx.fillRect(o.x-8,o.y+Math.floor(o.h*.3)-5,5,7); // arm tips
+      dctx.fillRect(o.x+o.w+3,o.y+Math.floor(o.h*.3)-5,5,7);
+      dctx.shadowBlur=0;
+    } else if(o.type==='skull'){
+      // skull obstacle (flying)
+      dctx.font=`${o.h}px serif`;dctx.textBaseline='top';
+      dctx.shadowColor='#ff0000';dctx.shadowBlur=14;
+      dctx.fillText('💀',o.x,o.y);dctx.shadowBlur=0;
+    } else if(o.type==='fireball'){
+      // fireball obstacle
+      dctx.shadowColor='#ff6600';dctx.shadowBlur=18;
+      const fbg=dctx.createRadialGradient(o.x+o.w/2,o.y+o.h/2,2,o.x+o.w/2,o.y+o.h/2,o.w/2);
+      fbg.addColorStop(0,'#ffffff');fbg.addColorStop(0.3,'#ffcc00');fbg.addColorStop(0.7,'#ff4400');fbg.addColorStop(1,'transparent');
+      dctx.fillStyle=fbg;
+      dctx.beginPath();dctx.arc(o.x+o.w/2,o.y+o.h/2,o.w/2,0,Math.PI*2);dctx.fill();
+      dctx.shadowBlur=0;
+    } else if(o.type==='bat'){
+      // bat obstacle
+      dctx.font=`${o.h}px serif`;dctx.textBaseline='top';
+      dctx.shadowColor='#aa00ff';dctx.shadowBlur=10;
+      dctx.fillText('🦇',o.x,o.y);dctx.shadowBlur=0;
+    }
+  });
+  // dino (reaper)
+  dino.ft++;if(dino.ft>8){dino.frame=(dino.frame+1)%2;dino.ft=0;}
+  const DX=dino.x;
+  const DY=dino.duck?GND+14:dino.y;
+  const RW=dino.duck?46:30;
+  const RH=dino.duck?22:38;
+  // body
+  dctx.fillStyle='#e8d5b0';dctx.shadowColor='#ffffff22';dctx.shadowBlur=5;
+  dctx.fillRect(DX,DY,RW,RH);dctx.shadowBlur=0;
+  dctx.fillStyle='#200800';dctx.fillRect(DX+2,DY+Math.floor(RH*.4),RW-4,Math.floor(RH*.6));
+  // head icon
+  dctx.font=`${Math.floor(RH*.65)}px serif`;dctx.textBaseline='top';
+  dctx.fillText('💀',DX-2,DY+(dino.duck?1:-3));
+  // running legs
+  if(!dino.jump&&!dino.duck){
+    const lo=dino.frame===0?-4:4;
+    dctx.fillStyle='#c8b090';
+    dctx.fillRect(DX+4,DY+RH,5,9+lo);
+    dctx.fillRect(DX+RW-9,DY+RH,5,9-lo);
+  }
+  // HUD
+  dctx.fillStyle='#ff880066';
+  dctx.font="bold 12px 'Share Tech Mono',monospace";
+  dctx.textAlign='right';dctx.textBaseline='top';
+  dctx.fillText(Math.floor(dscore),DW-14,14);
+  dctx.textAlign='left';
+  // start hint overlay
+  if(!started){
+    dctx.fillStyle='#00000066';dctx.fillRect(0,0,DW,DH);
+    dctx.fillStyle='#ff880099';dctx.textAlign='center';
+    dctx.font="bold 14px 'Cinzel Decorative',serif";dctx.textBaseline='middle';
+    dctx.fillText('Tap or Press Space to Run',DW/2,DH/2-14);
+    dctx.font="10px 'Cinzel Decorative',serif";dctx.fillStyle='#ff660066';
+    dctx.fillText('Jump ↑  ·  Duck ↓  ·  Dodge the hellfire',DW/2,DH/2+10);
+    dctx.textAlign='left';
+  }
+}
+
+function updateDino(){
+  if(!running)return;
+  dFrame++;
+  dscore+=dspeed*.042;
+  dspeed=Math.min(18,4.5+dscore*.013);
+  updateDUI();
+  // physics
+  if(dino.duck){
+    dino.h=22;
+  }else{
+    dino.h=38;
+    dino.y+=dino.vy;
+    dino.vy+=1.15; // gravity
+    if(dino.y>=GND){dino.y=GND;dino.vy=0;dino.jump=false;}
+  }
+  // spawn obstacles — varied types
+  const minGap=Math.floor(95/dspeed*4.5+35);
+  if(dFrame%minGap===0){
+    const roll=Math.random();
+    let type,h,yPos;
+    if(dscore>400&&roll>.88){
+      // bat — flies high, must duck or jump timed
+      type='bat';h=28;yPos=GND-68-Math.random()*20;
+    } else if(dscore>200&&roll>.76){
+      // fireball — mid height
+      type='fireball';h=22;yPos=GND-h-2;
+    } else if(dscore>120&&roll>.65){
+      // skull — flies, must jump under
+      type='skull';h=30;yPos=GND-72-Math.random()*30;
+    } else {
+      // cactus — ground obstacle
+      type='cactus';h=26+Math.floor(Math.random()*24);yPos=GND-h;
+    }
+    obs.push({x:DW+10,y:yPos,w:type==='cactus'?20:26,h,type});
+  }
+  obs.forEach(o=>o.x-=dspeed);
+  obs=obs.filter(o=>o.x>-60);
+  // spawn wisps
+  if(dFrame%85===0){
+    clouds2.push({x:DW,y:16+Math.random()*50,w:40+Math.random()*30,h:10+Math.random()*8});
+  }
+  clouds2.forEach(c=>c.x-=dspeed*.3);
+  clouds2=clouds2.filter(c=>c.x>-80);
+  // collision detection — precise per-type hitboxes
+  const px=dino.x+6;
+  const pw=dino.duck?34:18;
+  const py=dino.duck?GND+14:dino.y;
+  const ph=dino.duck?22:dino.h;
+  for(const o of obs){
+    const ox=o.x+4,ow=o.w-8,oy=o.y+4,oh=o.h-6;
+    if(px+pw>ox && px<ox+ow && py+ph>oy && py<oy+oh){
+      dGameOver();return;
+    }
+  }
+  drawDFrame();
+}
+
+function dGameOver(){
+  running=false;
+  if(dAnimId){cancelAnimationFrame(dAnimId);dAnimId=null;}
+  if(dscore>dbest)dbest=Math.floor(dscore);
+  document.getElementById('do-score').textContent=`Score: ${Math.floor(dscore)}`;
+  document.getElementById('dino-over').classList.add('show');
+  updateDUI();
+}
+function updateDUI(){
+  document.getElementById('d-score').textContent=Math.floor(dscore);
+  document.getElementById('d-best').textContent=Math.floor(dbest);
+  document.getElementById('d-spd').textContent=(dspeed/4.5).toFixed(1)+'×';
+}
+function dLoop(){
+  dAnimId=requestAnimationFrame(dLoop);
+  updateDino();
+}
+function startDino(){
+  initDino();
+}
+function stopDino(){
+  running=false;
+  if(dAnimId){cancelAnimationFrame(dAnimId);dAnimId=null;}
+}
+function restartDino(){
+  if(dAnimId){cancelAnimationFrame(dAnimId);dAnimId=null;}
+  document.getElementById('dino-over').classList.remove('show');
+  const dim=resizeDinoCanvas();
+  DW=dim.W;DH=dim.H;GND=DH-46;
+  dino={x:65,y:GND,w:30,h:38,vy:0,jump:false,duck:false,frame:0,ft:0};
+  obs=[];clouds2=[];dscore=0;dspeed=4.5;dFrame=0;
+  running=true;started=true;
+  updateDUI();
+  dLoop();
+}
+function dinoJump(){
+  if(!started){started=true;running=true;dLoop();return;}
+  if(running&&!dino.jump&&dino.y>=GND){
+    dino.vy=-17;dino.jump=true;
+  }
+}
+function dinoDuck(){
+  if(!started){started=true;running=true;dLoop();return;}
+  if(running){
+    dino.duck=true;
+    // cancel jump if airborne — slam down
+    if(dino.jump){dino.vy=8;}
+    setTimeout(()=>{dino.duck=false;},500);
+  }
+}
+// prevent double-fire from touch+click on buttons
+function touchJump(e){e.preventDefault();dinoJump();}
+function touchDuck(e){e.preventDefault();dinoDuck();}
+
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(!screens.dino.classList.contains('active'))return;
+  if(e.code==='Space'||e.key==='ArrowUp'){e.preventDefault();dinoJump();}
+  if(e.key==='ArrowDown'){e.preventDefault();dinoDuck();}
+});
+// canvas tap = jump
+dc2.addEventListener('click',()=>{
+  if(!started){started=true;running=true;dLoop();}
+  else dinoJump();
+});
+dc2.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  if(!started){started=true;running=true;dLoop();}
+  else dinoJump();
+},{passive:false});
+
+// Resize handling
+window.addEventListener('resize',()=>{
+  if(screens.dino.classList.contains('active')&&!running){
+    initDino();
+  } else if(screens.dino.classList.contains('active')){
+    const dim=resizeDinoCanvas();DW=dim.W;DH=dim.H;GND=DH-46;
+  }
+});
+
+// Init on load (canvas needs layout first)
+setTimeout(initDino,60);
+</script>
+</body>
+</html>
